@@ -8,7 +8,15 @@ import { GrapeDial } from "../GrapeDial";
 import type { GrapeState } from "../GrapeMascot";
 import { StageHeader, StageTiles } from "../StageChrome";
 import type { StatusTone } from "../StatusPill";
-import { BELL_INTERVAL_MS, MONTHS_ES, TOTAL_GRAPES, TOTAL_PLAY_MS, formatDuration, pad2 } from "@/lib/constants";
+import {
+  BELL_INTERVAL_MS,
+  GRAPE_NICKNAMES,
+  MONTHS_ES,
+  TOTAL_GRAPES,
+  TOTAL_PLAY_MS,
+  formatDuration,
+  pad2,
+} from "@/lib/constants";
 import { playBell, playEat, playNudge, playWin } from "@/lib/sound";
 
 export type ClaimState = "idle" | "loading" | "error";
@@ -178,20 +186,44 @@ export function PlayStage({
     const elapsedNow = Date.now() - startAt;
     if (elapsedNow < index * BELL_INTERVAL_MS) {
       if (soundRef.current) playNudge();
-      showHint(`${MONTHS_ES[index]} 的钟声还没敲响，再等等～`);
+      showHint(`${GRAPE_NICKNAMES[index]} 的钟声还没敲响，再等等～`);
       return;
     }
     eat(index);
   };
 
-  const handleClaimClick = () => {
-    if (stateRef.current.completed) {
+  /**
+   * 底部大按钮（移动端主交互）：
+   * - 游戏进行中：显示「吃下了 <葡萄昵称>！」，点击标记吃下当前/补点目标；
+   * - 吃满 12 颗：变为「我吃完了！」，点击后才上报抢榜并完成游戏。
+   */
+  const handleActionClick = () => {
+    const current = stateRef.current;
+    if (current.completed) {
       onClaim();
       return;
     }
+    const elapsedNow = Date.now() - startAt;
+    const ringsNow = Math.min(TOTAL_GRAPES, Math.floor(elapsedNow / BELL_INTERVAL_MS) + 1);
+    // 优先吃当前钟声的葡萄
+    if (elapsedNow < TOTAL_PLAY_MS) {
+      const active = ringsNow - 1;
+      if (!current.eaten[active]) {
+        eat(active);
+        return;
+      }
+    }
+    // 当前已吃下则补点最早漏掉的一颗
+    for (let i = 0; i < TOTAL_GRAPES; i += 1) {
+      if (i < ringsNow && !current.eaten[i]) {
+        eat(i);
+        return;
+      }
+    }
+    // 没有可吃的：刚吃下当前葡萄，等下一响
     if (soundRef.current) playNudge();
-    const count = stateRef.current.eaten.reduce((sum, value) => (value ? sum + 1 : sum), 0);
-    showHint(`还差 ${TOTAL_GRAPES - count} 颗青提，吃满 12 颗即可抢榜！`);
+    const waiting = Math.max(0, Math.min(TOTAL_GRAPES - 1, ringsNow - 1));
+    showHint(`已吃下 ${GRAPE_NICKNAMES[waiting]}，等下一响钟声再吃～`);
   };
 
   const allRung = elapsed >= TOTAL_PLAY_MS;
@@ -227,26 +259,48 @@ export function PlayStage({
   const barPercent = completedMs !== null ? 100 : allRung ? 0 : (remainingMs / BELL_INTERVAL_MS) * 100;
 
   const grapeLabel = (index: number, state: GrapeState) => {
-    const month = index + 1;
     const name = MONTHS_ES[index];
+    const nickname = GRAPE_NICKNAMES[index];
     switch (state) {
       case "eaten":
-        return `${month} 月青提 ${name} 已吃下`;
+        return `${nickname}（${name}）已吃下`;
       case "active":
-        return `${month} 月青提 ${name} 钟声正响，点击或按空格吃下`;
+        return `${nickname}（${name}）钟声正响，点击、按空格或点底部大按钮吃下`;
       case "alert":
-        return `${month} 月青提 ${name} 漏吃了，点击或按空格补吃`;
+        return `${nickname}（${name}）漏吃了，点击、按空格或点底部大按钮补吃`;
       default:
-        return `${month} 月青提 ${name}，等待钟声`;
+        return `${nickname}（${name}），等待钟声`;
     }
   };
 
-  const claimLabel =
-    claimState === "loading"
-      ? "正在上榜…"
-      : claimState === "error"
-        ? "上榜失败 · 点此重试"
-        : "我吃完了！点此抢榜";
+  // 底部大按钮状态：active 未吃 → 优先当前钟声；否则补点最早漏吃的一颗；都已吃下则等下一响
+  const isCompleted = completedMs !== null;
+  const activeUneaten = activeIndex >= 0 && !eaten[activeIndex] ? activeIndex : -1;
+  const missedIndex = states.findIndex((state) => state === "alert");
+  const targetIndex = isCompleted ? -1 : activeUneaten >= 0 ? activeUneaten : missedIndex;
+  const waitingIndex =
+    !isCompleted && targetIndex < 0
+      ? activeIndex >= 0
+        ? activeIndex
+        : Math.max(0, Math.min(TOTAL_GRAPES - 1, rings - 1))
+      : -1;
+  const ctaReady = isCompleted || targetIndex >= 0;
+
+  let ctaLabel: string;
+  if (claimState === "loading") {
+    ctaLabel = "正在上榜…";
+  } else if (claimState === "error") {
+    ctaLabel = "上榜失败 · 点此重试";
+  } else if (isCompleted) {
+    ctaLabel = "我吃完了！";
+  } else if (targetIndex >= 0) {
+    ctaLabel = `吃下了 ${GRAPE_NICKNAMES[targetIndex]}！`;
+  } else {
+    ctaLabel = `已吃下 ${GRAPE_NICKNAMES[waitingIndex]} ✓`;
+  }
+
+  const ctaState = claimState === "loading" ? "loading" : claimState === "error" ? "error" : isCompleted ? "done" : targetIndex >= 0 ? "eat" : "waiting";
+  const ctaKey = ctaState === "done" || ctaState === "loading" || ctaState === "error" ? ctaState : targetIndex >= 0 ? `eat-${targetIndex}` : `wait-${ringKey}-${waitingIndex}`;
   const toast = claimError ?? hint;
 
   return (
@@ -288,11 +342,11 @@ export function PlayStage({
           </GrapeDial>
 
           <p className="sr-only" id="play-instructions">
-            钟声每 3 秒敲响一次，共 12 响。当月青提发光时，点击它或按空格键吃下；漏吃的青提会变成金色虚线圆圈，可以随时点击补吃。吃满 12 颗即可抢榜。
+            钟声每 3 秒敲响一次，共 12 响。当月青提发光时，点击它、按空格键，或点击底部「吃下了 某月青提」大按钮吃下；漏吃的青提会变成金色虚线圆圈，可以随时补吃。吃满 12 颗后，底部按钮会变成「我吃完了！」，点击即可抢榜。
           </p>
           <p className="sr-only" aria-live="polite">
             {completedMs !== null
-              ? `已吃满 12 颗，用时 ${formatDuration(completedMs)}，可以点击“我吃完了，点此抢榜”。`
+              ? `已吃满 12 颗，用时 ${formatDuration(completedMs)}，点击底部“我吃完了”即可抢榜。`
               : allRung
                 ? `12 响已敲完，已吃 ${eatenCount} 颗，还差 ${TOTAL_GRAPES - eatenCount} 颗。`
                 : `第 ${rings} 响，${MONTHS_ES[Math.max(0, rings - 1)]}，已吃 ${eatenCount} 颗。`}
@@ -324,15 +378,22 @@ export function PlayStage({
               {toast}
             </div>
           )}
-          <FestiveButton
-            tone="green"
-            label={claimLabel}
-            loading={claimState === "loading"}
-            locked={completedMs === null}
-            aria-disabled={completedMs === null || undefined}
-            aria-describedby="play-instructions"
-            onClick={handleClaimClick}
-          />
+          <div
+            className="play-cta-pop"
+            data-ready={ctaReady ? "true" : "false"}
+            data-cta-state={ctaState}
+            key={`cta-${ctaKey}`}
+          >
+            <FestiveButton
+              tone="green"
+              label={ctaLabel}
+              loading={claimState === "loading"}
+              locked={!ctaReady}
+              aria-disabled={!ctaReady || undefined}
+              aria-describedby="play-instructions"
+              onClick={handleActionClick}
+            />
+          </div>
         </footer>
       </main>
       <Bunting />

@@ -26,6 +26,11 @@ export const MONTHS_ES = [
   "DICIEMBRE",
 ] as const;
 
+const MONTHS_CN = ["一月", "二月", "三月", "四月", "五月", "六月", "七月", "八月", "九月", "十月", "十一月", "十二月"] as const;
+
+/** 12 颗幸运青提的昵称（与表盘 1~12 月刻度一一对应）。 */
+export const GRAPE_NICKNAMES: readonly string[] = MONTHS_CN.map((month) => `${month}青提`);
+
 export const SITE_NAME = "Las Doce Uvas · 跨年 12 颗幸运葡萄";
 export const SITE_TAGLINE = "听钟吃葡萄，抢全球好运榜";
 export const SITE_DESCRIPTION =

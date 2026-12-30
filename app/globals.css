@@ -1259,6 +1259,20 @@ button.grape-btn:focus-visible {
   min-height: calc(68 * var(--u));
 }
 
+.play-cta-pop {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.play-cta-pop[data-ready="true"] {
+  animation: ctaPop 0.42s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.play-cta-pop .festive-btn[data-locked="true"] {
+  filter: saturate(0.78) brightness(0.97);
+}
+
 .hint-toast {
   position: absolute;
   bottom: calc(100% + 12 * var(--u));
@@ -2244,6 +2258,18 @@ button.grape-btn:focus-visible {
   }
   55% {
     transform: scale(1.12);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes ctaPop {
+  0% {
+    transform: scale(0.94);
+  }
+  55% {
+    transform: scale(1.05);
   }
   100% {
     transform: scale(1);
