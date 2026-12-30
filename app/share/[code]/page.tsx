@@ -1,3 +1,4 @@
+import { sharePath } from "@/lib/share-links";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -36,7 +37,7 @@ export async function generateMetadata({ params }: SharePageProps): Promise<Meta
   const title = `${completion.nickname} 拿下全球第 ${completion.rank} 位！`;
   const description = `用时 ${formatDuration(completion.durationMs)} 完美通关，12 颗幸运青提全满！TA 在 2027 跨年吃葡萄全球完成榜位列第 ${completion.rank} 位，快来挑战你的跨年好运。`;
   const canonical = `/share/${completion.shareCode}`;
-  const ogImage = `/share/${completion.shareCode}/og.png`;
+  const ogImage = sharePath(completion, true);
   return {
     title,
     description,
@@ -54,7 +55,7 @@ export async function generateMetadata({ params }: SharePageProps): Promise<Meta
     openGraph: {
       type: "website",
       locale: "zh_CN",
-      url: canonical,
+      url: sharePath(completion),
       siteName: SITE_NAME,
       title,
       description,
@@ -98,7 +99,7 @@ export default async function SharePage({ params }: SharePageProps) {
     isPartOf: { "@type": "WebSite", name: SITE_NAME, url: siteUrl },
     primaryImageOfPage: {
       "@type": "ImageObject",
-      url: `${siteUrl}/share/${completion.shareCode}/og.png`,
+      url: `${siteUrl}${sharePath(completion, true)}`,
       width: 1200,
       height: 630,
     },

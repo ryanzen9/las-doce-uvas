@@ -3,6 +3,7 @@
  * 逐像素合成「第 N 位」与「XX.Xs 完美通关」后重新编码 PNG。
  * 全程纯 JS + Web Streams 压缩，内存占用低、无 wasm，避免生产环境资源上限（1102）。
  */
+import { drawNickname } from "./og-nickname";
 import { formatDuration } from "./constants";
 import { OG_ATLAS_PNG_BASE64, OG_BASE_PNG_BASE64, OG_SPRITE_MANIFEST } from "./og-assets";
 import { decodePng, encodePngRgb, type DecodedPng } from "./png";
@@ -188,14 +189,20 @@ function composeRankOg(base: DecodedPng, atlas: DecodedPng, rank: number, durati
 const pngCache = new Map<string, Uint8Array>();
 const PNG_CACHE_LIMIT = 24;
 
-/** 生成（并缓存）指定名次与用时的 1200×630 动态战绩 OG 图。 */
-export async function renderRankOgPng(rank: number, durationMs: number): Promise<Uint8Array> {
-  const key = `${rank}:${durationMs}`;
+/** 生成（并缓存）指定昵称、名次与用时的 1200×630 动态战绩 OG 图。 */
+export async function renderRankOgPng(rank: number, durationMs: number, nickname: string, origin: URL): Promise<Uint8Array> {
+  const key = `${rank}:${durationMs}:${nickname}`;
   const cached = pngCache.get(key);
   if (cached) return cached;
 
   const assets = await getAssets();
   const pixels = composeRankOg(assets.base, assets.atlas, rank, durationMs);
+  try {
+    await drawNickname(pixels, nickname, origin);
+  } catch (error) {
+    console.error("OG nickname failed:", error);
+    return encodePngRgb(assets.base.width, assets.base.height, pixels);
+  }
   const png = await encodePngRgb(assets.base.width, assets.base.height, pixels);
 
   if (pngCache.size >= PNG_CACHE_LIMIT) {

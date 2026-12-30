@@ -1,5 +1,6 @@
 "use client";
 
+import { sharePath } from "@/lib/share-links";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { formatDuration, formatRank } from "@/lib/constants";
 import { downloadPoster } from "@/lib/poster";
@@ -37,19 +38,19 @@ export function ShareModal({ open, onClose, completion, stats, onNicknameUpdated
   const copiedTimer = useRef<number | null>(null);
   const feedbackTimer = useRef<number | null>(null);
 
-  const code = completion?.shareCode ?? null;
+  const path = completion && sharePath(completion);
 
   useEffect(() => {
     if (completion) setNickname(completion.nickname);
   }, [completion?.nickname, completion]);
 
   useEffect(() => {
-    if (!code || typeof window === "undefined") {
+    if (!path || typeof window === "undefined") {
       setShareUrl("");
       return;
     }
-    setShareUrl(`${window.location.origin}/share/${code}`);
-  }, [code, open]);
+    setShareUrl(`${window.location.origin}${path}`);
+  }, [path, open]);
 
   useEffect(() => {
     if (!open) return;
@@ -88,7 +89,7 @@ export function ShareModal({ open, onClose, completion, stats, onNicknameUpdated
 
   const copyLink = useCallback(async () => {
     if (!completion) return;
-    const url = `${window.location.origin}/share/${completion.shareCode}`;
+    const url = `${window.location.origin}${sharePath(completion)}`;
     try {
       if (navigator.clipboard?.writeText) {
         await navigator.clipboard.writeText(url);
@@ -113,7 +114,7 @@ export function ShareModal({ open, onClose, completion, stats, onNicknameUpdated
 
   const nativeShare = useCallback(async () => {
     if (!completion) return;
-    const url = `${window.location.origin}/share/${completion.shareCode}`;
+    const url = `${window.location.origin}${sharePath(completion)}`;
     const payload = {
       title: `我在跨年吃葡萄全球完成榜拿下了第 ${completion.rank} 位！`,
       text: `${formatDuration(completion.durationMs)} 完美通关，12 颗幸运青提全满，快来挑战我！`,
@@ -233,7 +234,7 @@ export function ShareModal({ open, onClose, completion, stats, onNicknameUpdated
                 动态分享卡片生成中…
               </div>
               <img
-                src={`/share/${completion.shareCode}/og.png`}
+                src={sharePath(completion, true)}
                 width={1200}
                 height={630}
                 alt={`${completion.nickname} 的跨年喜报分享卡片预览`}
@@ -301,7 +302,7 @@ export function ShareModal({ open, onClose, completion, stats, onNicknameUpdated
               <button type="button" className="chip-btn blue" onClick={nativeShare}>
                 分享给好友
               </button>
-              <a className="chip-btn ghost" href={`/share/${completion.shareCode}`}>
+              <a className="chip-btn ghost" href={sharePath(completion)}>
                 打开喜报页 →
               </a>
             </div>

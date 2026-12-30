@@ -1,5 +1,6 @@
 "use client";
 
+import { sharePath } from "@/lib/share-links";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { formatDuration } from "@/lib/constants";
@@ -22,7 +23,7 @@ export function SharePageActions({ completion }: SharePageActionsProps) {
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
   const [feedback, setFeedback] = useState<string | null>(null);
-  const [shareUrl, setShareUrl] = useState(`/share/${completion.shareCode}`);
+  const [shareUrl, setShareUrl] = useState(sharePath(completion));
   const copiedTimer = useRef<number | null>(null);
   const feedbackTimer = useRef<number | null>(null);
   const savedTimer = useRef<number | null>(null);
@@ -34,9 +35,9 @@ export function SharePageActions({ completion }: SharePageActionsProps) {
   useEffect(() => {
     setEditToken(getEditToken(completion.shareCode));
     if (typeof window !== "undefined") {
-      setShareUrl(`${window.location.origin}/share/${completion.shareCode}`);
+      setShareUrl(`${window.location.origin}${sharePath(completion)}`);
     }
-  }, [completion.shareCode]);
+  }, [completion.shareCode, completion.nickname]);
 
   useEffect(
     () => () => {
@@ -54,7 +55,7 @@ export function SharePageActions({ completion }: SharePageActionsProps) {
   }, []);
 
   const copyLink = useCallback(async () => {
-    const url = `${window.location.origin}/share/${completion.shareCode}`;
+    const url = `${window.location.origin}${sharePath(completion)}`;
     try {
       if (navigator.clipboard?.writeText) {
         await navigator.clipboard.writeText(url);
@@ -75,10 +76,10 @@ export function SharePageActions({ completion }: SharePageActionsProps) {
     } catch {
       showFeedback("复制失败，请手动选中链接复制");
     }
-  }, [completion.shareCode, showFeedback]);
+  }, [completion.shareCode, completion.nickname, showFeedback]);
 
   const nativeShare = useCallback(async () => {
-    const url = `${window.location.origin}/share/${completion.shareCode}`;
+    const url = `${window.location.origin}${sharePath(completion)}`;
     const payload = {
       title: `${nickname} 在跨年吃葡萄全球完成榜拿下了第 ${completion.rank} 位！`,
       text: `${formatDuration(completion.durationMs)} 完美通关，12 颗幸运青提全满，快来挑战 TA！`,
@@ -97,7 +98,7 @@ export function SharePageActions({ completion }: SharePageActionsProps) {
       await copyLink();
       showFeedback("当前浏览器不支持系统分享，已为你复制喜报链接");
     }
-  }, [completion.durationMs, completion.rank, completion.shareCode, copyLink, nickname, showFeedback]);
+  }, [completion.durationMs, completion.rank, completion.shareCode, completion.nickname, copyLink, nickname, showFeedback]);
 
   const handlePoster = useCallback(async () => {
     if (posterBusy) return;

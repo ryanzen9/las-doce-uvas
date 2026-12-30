@@ -30,7 +30,7 @@
 | `/share/[code]` | SSR 专属喜报落地页（动态 OG / Twitter 卡片、本局玩家可改名、复制、系统分享、保存海报） |
 | `POST /api/completions` | 抢榜上报，body `{ durationMs }`，返回 `{ rank, shareCode, nickname, durationMs, createdAt, editToken, totalPlayers }` |
 | `PATCH /api/completions/[code]` | 修改幸运昵称，body `{ nickname, editToken }` |
-| `GET /share/[code]/og.png` | 动态战绩 OG 图（1200×630 PNG，`cache-control` 长缓存；不存在/缺省时回退 `/og-image.png`）。旧地址 `/api/og?code=...` 保留兼容 |
+| `GET /share/[code]/og.png` | 动态战绩 OG 图（1200×630 PNG，展示昵称、排名和用时，带昵称版本号的图片长缓存；不存在/缺省时回退 `/og-image.png`）。旧地址 `/api/og?code=...` 保留兼容 |
 | `/robots.txt` `/sitemap.xml` `/manifest.webmanifest` | SEO 与 PWA 元数据 |
 
 ### 数据表 `completions`（`migrations/0001_init.sql`）
@@ -116,3 +116,5 @@ migrations/0001_init.sql     D1 建表与索引
 public/                      favicon.svg、Doop 导出 OG 图（og-image.png / og-rank.png）
 cloudflare.config.ts         Worker 配置：ASSETS + DB（D1）绑定
 ```
+
+战报昵称使用 Noto Sans SC 和 Noto Emoji 的单色字形，按需从 `public/og-font/` 加载。字体许可随资源附带，重建方法见 `scripts/generate-og-nicknames.py`。
