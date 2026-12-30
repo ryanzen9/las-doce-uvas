@@ -2,6 +2,7 @@
 
 import { useCallback, useLayoutEffect, useRef, useState } from "react";
 import { ShareModal } from "./ShareModal";
+import { FirstVisitRules } from "./FirstVisitRules";
 import { AlertStage } from "./stages/AlertStage";
 import { CountdownStage } from "./stages/CountdownStage";
 import { PlayStage, type ClaimState } from "./stages/PlayStage";
@@ -191,6 +192,7 @@ export function GameShell({ initialStats }: GameShellProps) {
           />
         )}
       </div>
+      <FirstVisitRules />
       <ShareModal
         open={shareOpen}
         onClose={handleShareClose}
