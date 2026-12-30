@@ -93,6 +93,44 @@ export async function getCompletionByCode(code: string): Promise<PublicCompletio
   }
 }
 
+export interface SharePageData {
+  completion: PublicCompletion | null;
+  totalPlayers: number;
+  recent: PublicCompletion[];
+}
+
+/**
+ * 喜报页 SSR 数据：在单次 D1 batch 往返中同时取回当前战绩、全球完成人数与最新上榜列表，
+ * 避免移动端多次跨区域查询导致首屏等待过久。
+ */
+export async function getSharePageData(code: string): Promise<SharePageData> {
+  const empty: SharePageData = { completion: null, totalPlayers: 0, recent: [] };
+  if (!isValidShareCode(code)) return empty;
+  const db = getDb();
+  if (!db) return empty;
+  try {
+    const [completionResult, countResult, recentResult] = await db.batch([
+      db
+        .prepare("SELECT id, share_code, nickname, duration_ms, created_at FROM completions WHERE share_code = ?")
+        .bind(code),
+      db.prepare("SELECT COUNT(*) AS total FROM completions"),
+      db
+        .prepare("SELECT id, share_code, nickname, duration_ms, created_at FROM completions ORDER BY id DESC LIMIT 5"),
+    ]);
+    const row = (completionResult.results?.[0] ?? null) as CompletionRow | null;
+    const countRow = (countResult.results?.[0] ?? {}) as { total?: number | string };
+    const recentRows = (recentResult.results ?? []) as unknown as CompletionRow[];
+    return {
+      completion: row ? toPublic(row) : null,
+      totalPlayers: Number(countRow.total ?? 0),
+      recent: recentRows.map(toPublic),
+    };
+  } catch (error) {
+    console.error("getSharePageData failed:", error);
+    return empty;
+  }
+}
+
 export type ClaimOutcome =
   | { ok: true; result: ClaimCompletionResult }
   | { ok: false; status: number; error: string };

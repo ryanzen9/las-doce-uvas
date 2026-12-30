@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { cache } from "react";
 import { GrapeKingArt, TwelveGoldStars } from "@/components/Art";
 import { BrandMark } from "@/components/BrandMark";
 import { Bunting } from "@/components/Bunting";
@@ -9,7 +10,7 @@ import { SharePageActions } from "@/components/SharePageActions";
 import { StageTiles } from "@/components/StageChrome";
 import { StatusPill } from "@/components/StatusPill";
 import { SITE_NAME, formatDuration, formatRank } from "@/lib/constants";
-import { getCompletionByCode, getHomeStats } from "@/lib/db";
+import { getSharePageData } from "@/lib/db";
 import { getSiteUrl } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
@@ -19,9 +20,12 @@ interface SharePageProps {
   params: Promise<{ code: string }>;
 }
 
+/** 同一次请求内 generateMetadata 与页面组件复用同一份 D1 batch 查询结果。 */
+const loadShareData = cache(getSharePageData);
+
 export async function generateMetadata({ params }: SharePageProps): Promise<Metadata> {
   const { code } = await params;
-  const completion = await getCompletionByCode(code);
+  const { completion } = await loadShareData(code);
   if (!completion) {
     return {
       title: "这份喜报走丢了",
@@ -74,14 +78,14 @@ export async function generateMetadata({ params }: SharePageProps): Promise<Meta
 
 export default async function SharePage({ params }: SharePageProps) {
   const { code } = await params;
-  const completion = await getCompletionByCode(code);
+  const { completion, totalPlayers: countedPlayers, recent } = await loadShareData(code);
   if (!completion) notFound();
 
-  const [stats, siteUrl] = await Promise.all([getHomeStats(5), getSiteUrl()]);
+  const siteUrl = await getSiteUrl();
   const rankText = formatRank(completion.rank);
   const durationText = formatDuration(completion.durationMs);
   const canonical = `${siteUrl}/share/${completion.shareCode}`;
-  const totalPlayers = Math.max(stats.totalPlayers, completion.rank);
+  const totalPlayers = Math.max(countedPlayers, completion.rank);
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -164,9 +168,9 @@ export default async function SharePage({ params }: SharePageProps) {
                 <h2>全球完成榜 · 最新上榜</h2>
                 <span>已有 {totalPlayers} 位完成者</span>
               </div>
-              {stats.recent.length > 0 ? (
+              {recent.length > 0 ? (
                 <ol className="board-list">
-                  {stats.recent.map((item) => (
+                  {recent.map((item) => (
                     <li key={item.shareCode} className={item.shareCode === completion.shareCode ? "is-me" : undefined}>
                       <span className="board-rank">#{item.rank}</span>
                       <span className="board-name">
