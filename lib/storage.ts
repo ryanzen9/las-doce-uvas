@@ -9,7 +9,7 @@ export interface StoredCompletion {
   createdAt: string;
 }
 
-const LAST_KEY = "ldu:last-completion";
+export const LAST_KEY = "ldu:last-completion";
 const TOKEN_PREFIX = "ldu:token:";
 
 function tokenKey(code: string): string {
@@ -40,15 +40,15 @@ export function loadLastCompletion(): StoredCompletion | null {
     const raw = window.localStorage.getItem(LAST_KEY);
     if (!raw) return null;
     const parsed = JSON.parse(raw) as Partial<StoredCompletion>;
-    if (typeof parsed.shareCode !== "string" || typeof parsed.editToken !== "string") return null;
-    return {
-      shareCode: parsed.shareCode,
-      editToken: parsed.editToken,
-      nickname: typeof parsed.nickname === "string" ? parsed.nickname : "",
-      rank: typeof parsed.rank === "number" ? parsed.rank : 0,
-      durationMs: typeof parsed.durationMs === "number" ? parsed.durationMs : 0,
-      createdAt: typeof parsed.createdAt === "string" ? parsed.createdAt : "",
-    };
+    if (
+      typeof parsed?.shareCode !== "string" || !/^[A-Z0-9]{8}$/.test(parsed.shareCode) ||
+      typeof parsed.editToken !== "string" || !parsed.editToken ||
+      typeof parsed.nickname !== "string" || !parsed.nickname.trim() ||
+      typeof parsed.rank !== "number" || !Number.isSafeInteger(parsed.rank) || parsed.rank < 1 ||
+      typeof parsed.durationMs !== "number" || !Number.isFinite(parsed.durationMs) || parsed.durationMs <= 0 ||
+      typeof parsed.createdAt !== "string" || !Number.isFinite(Date.parse(parsed.createdAt))
+    ) return null;
+    return parsed as StoredCompletion;
   } catch {
     return null;
   }

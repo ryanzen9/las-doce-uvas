@@ -1,13 +1,13 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useLayoutEffect, useRef, useState } from "react";
 import { ShareModal } from "./ShareModal";
 import { AlertStage } from "./stages/AlertStage";
 import { CountdownStage } from "./stages/CountdownStage";
 import { PlayStage, type ClaimState } from "./stages/PlayStage";
 import { ResultStage } from "./stages/ResultStage";
 import { playTick, unlockAudio } from "@/lib/sound";
-import { saveCompletion } from "@/lib/storage";
+import { LAST_KEY, loadLastCompletion, saveCompletion } from "@/lib/storage";
 import type { ClaimCompletionResult, HomeStats } from "@/lib/types";
 
 type Stage = "countdown" | "alert" | "play" | "result";
@@ -17,6 +17,8 @@ interface GameShellProps {
 }
 
 export function GameShell({ initialStats }: GameShellProps) {
+  const initialized = useRef(false);
+  const [restoring, setRestoring] = useState(true);
   const [stage, setStage] = useState<Stage>("countdown");
   const [soundOn, setSoundOn] = useState(true);
   const [completion, setCompletion] = useState<ClaimCompletionResult | null>(null);
@@ -26,13 +28,26 @@ export function GameShell({ initialStats }: GameShellProps) {
   const [claimError, setClaimError] = useState<string | null>(null);
   const [shareOpen, setShareOpen] = useState(false);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
+    if (initialized.current) return;
+    initialized.current = true;
+    const url = new URL(window.location.href);
+    const last = loadLastCompletion();
+    if (url.searchParams.get("play") === "1") {
+      // 分享页的挑战入口只跳过本次恢复，刷新后仍可查看最近战报。
+      url.searchParams.delete("play");
+      window.history.replaceState(window.history.state, "", url);
+    } else if (last) {
+      setCompletion({ ...last, totalPlayers: Math.max(last.rank, initialStats.totalPlayers) });
+      setStage("result");
+    }
+    setRestoring(false);
     try {
       if (window.localStorage.getItem("ldu:sound") === "off") setSoundOn(false);
     } catch {
       // localStorage 不可用时保持默认开启
     }
-  }, []);
+  }, [initialStats.totalPlayers]);
 
   const toggleSound = useCallback(() => {
     setSoundOn((previous) => {
@@ -133,7 +148,18 @@ export function GameShell({ initialStats }: GameShellProps) {
 
   return (
     <>
-      <div className="viewport">
+      {/* 仅在有记录时遮住服务端倒计时，避免回访闪屏。脚本加载失败时自动解除。 */}
+      <script dangerouslySetInnerHTML={{ __html: `
+        try {
+          if (localStorage.getItem("${LAST_KEY}") && new URLSearchParams(location.search).get("play") !== "1") {
+            const style = document.createElement("style");
+            style.textContent = "[data-restoring] { visibility: hidden }";
+            document.head.appendChild(style);
+            setTimeout(() => style.remove(), 3000);
+          }
+        } catch {}
+      ` }} />
+      <div className="viewport" data-restoring={restoring || undefined}>
         {stage === "countdown" && (
           <CountdownStage
             soundOn={soundOn}

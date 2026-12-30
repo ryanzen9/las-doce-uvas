@@ -119,7 +119,7 @@ export default async function SharePage({ params }: SharePageProps) {
           <div className="topbar-pill">
             <StatusPill tone="gold" label="¡FELIZ AÑO 2027! · 跨年好运通关榜" />
           </div>
-          <Link href="/" className="share-home-link">
+          <Link href="/?play=1" className="share-home-link">
             我也要玩 →
           </Link>
         </header>
@@ -193,7 +193,7 @@ export default async function SharePage({ params }: SharePageProps) {
               )}
             </div>
 
-            <Link href="/" className="festive-btn share-cta" data-tone="red">
+            <Link href="/?play=1" className="festive-btn share-cta" data-tone="red">
               <span className="festive-btn-label">我也来挑战 · 抢跨年好运榜</span>
             </Link>
           </div>
