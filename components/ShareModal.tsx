@@ -233,7 +233,7 @@ export function ShareModal({ open, onClose, completion, stats, onNicknameUpdated
                 动态分享卡片生成中…
               </div>
               <img
-                src={`/api/og?code=${completion.shareCode}`}
+                src={`/share/${completion.shareCode}/og.png`}
                 width={1200}
                 height={630}
                 alt={`${completion.nickname} 的跨年喜报分享卡片预览`}

@@ -36,7 +36,7 @@ export async function generateMetadata({ params }: SharePageProps): Promise<Meta
   const title = `${completion.nickname} 拿下全球第 ${completion.rank} 位！`;
   const description = `用时 ${formatDuration(completion.durationMs)} 完美通关，12 颗幸运青提全满！TA 在 2027 跨年吃葡萄全球完成榜位列第 ${completion.rank} 位，快来挑战你的跨年好运。`;
   const canonical = `/share/${completion.shareCode}`;
-  const ogImage = `/api/og?code=${completion.shareCode}`;
+  const ogImage = `/share/${completion.shareCode}/og.png`;
   return {
     title,
     description,
@@ -61,6 +61,7 @@ export async function generateMetadata({ params }: SharePageProps): Promise<Meta
       images: [
         {
           url: ogImage,
+          type: "image/png",
           width: 1200,
           height: 630,
           alt: `${completion.nickname} 的跨年好运喜报：全球第 ${completion.rank} 位，${formatDuration(completion.durationMs)} 完美通关`,
@@ -95,7 +96,12 @@ export default async function SharePage({ params }: SharePageProps) {
     url: canonical,
     inLanguage: "zh-CN",
     isPartOf: { "@type": "WebSite", name: SITE_NAME, url: siteUrl },
-    primaryImageOfPage: { "@type": "ImageObject", url: `${siteUrl}/api/og?code=${completion.shareCode}`, width: 1200, height: 630 },
+    primaryImageOfPage: {
+      "@type": "ImageObject",
+      url: `${siteUrl}/share/${completion.shareCode}/og.png`,
+      width: 1200,
+      height: 630,
+    },
     about: { "@type": "Game", name: "Las Doce Uvas · 跨年 12 颗幸运葡萄" },
   };
 

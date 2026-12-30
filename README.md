@@ -30,7 +30,7 @@
 | `/share/[code]` | SSR 专属喜报落地页（动态 OG / Twitter 卡片、本局玩家可改名、复制、系统分享、保存海报） |
 | `POST /api/completions` | 抢榜上报，body `{ durationMs }`，返回 `{ rank, shareCode, nickname, durationMs, createdAt, editToken, totalPlayers }` |
 | `PATCH /api/completions/[code]` | 修改幸运昵称，body `{ nickname, editToken }` |
-| `GET /api/og?code=...` | 动态战绩 OG 图（1200×630 PNG，`cache-control` 长缓存；不存在/缺省时回退 `/og-image.png`） |
+| `GET /share/[code]/og.png` | 动态战绩 OG 图（1200×630 PNG，`cache-control` 长缓存；不存在/缺省时回退 `/og-image.png`）。旧地址 `/api/og?code=...` 保留兼容 |
 | `/robots.txt` `/sitemap.xml` `/manifest.webmanifest` | SEO 与 PWA 元数据 |
 
 ### 数据表 `completions`（`migrations/0001_init.sql`）
@@ -87,8 +87,9 @@ app/
   page.tsx                   首页 SSR（D1 榜单 + JSON-LD）→ <GameShell />
   globals.css                Doop Design Tokens、1280×800 缩放舞台、移动端适配、动效
   share/[code]/page.tsx      SSR 专属喜报页 + 动态 Metadata + JSON-LD
+  share/[code]/og.png/route.ts  动态战绩 OG 图（/share/[code]/og.png，对社交爬虫友好）
   api/completions/…          抢榜 POST / 改名 PATCH
-  api/og/route.tsx           动态战绩 OG（调用 lib/og-compose.ts 合成 PNG，失败回退首页 OG）
+  api/og/route.tsx           旧 OG 地址兼容层（复用 lib/og-response.ts）
   robots.ts / sitemap.ts / manifest.ts / not-found.tsx
 components/
   GameShell.tsx              四幕状态机、抢榜提交、音效偏好、分享弹窗挂载
@@ -105,6 +106,7 @@ lib/
   poster.ts                  1080×1350 高清海报 Canvas 合成
   art-svg.ts                 纯字符串 SVG 素材（OG 底图、海报、Logo）
   og-assets.ts               预渲染 OG 底图/字形图集（由 scripts/generate-og-assets.mjs 生成）
+  og-response.ts             OG 图 HTTP 响应（缓存头、回退首页 OG）
   og-compose.ts              OG 精灵合成器（名次/用时排版、缓存）
   png.ts                     零依赖 PNG 解码 / RGB 编码（Compression Streams）
   storage.ts / validation.ts / security.ts / site.ts / types.ts

@@ -10,7 +10,8 @@ export default async function robots(): Promise<MetadataRoute.Robots> {
       {
         userAgent: "*",
         allow: "/",
-        disallow: ["/api/"],
+        // 仅禁止战绩接口被索引；OG 图位于 /share/[code]/og.png（旧的 /api/og 也保持可抓取）。
+        disallow: ["/api/completions"],
       },
     ],
     sitemap: `${siteUrl}/sitemap.xml`,
