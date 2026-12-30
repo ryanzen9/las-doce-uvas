@@ -1,0 +1,35 @@
+{
+  "name": "las-doce-uvas",
+  "version": "1.0.0",
+  "private": true,
+  "packageManager": "pnpm@12.29.0",
+  "dependencies": {
+    "react": "latest",
+    "react-dom": "latest",
+    "vinext": "latest",
+    "react-server-dom-webpack": "latest",
+    "@vinext/cloudflare": "latest"
+  },
+  "devDependencies": {
+    "@types/node": "latest",
+    "@types/react": "latest",
+    "@types/react-dom": "latest",
+    "typescript": "latest",
+    "vite": "^8",
+    "@vitejs/plugin-react": "latest",
+    "@vitejs/plugin-rsc": "latest",
+    "@cloudflare/vite-plugin": "^2",
+    "cf": "latest"
+  },
+  "type": "module",
+  "scripts": {
+    "dev": "cf dev",
+    "build": "cf build",
+    "start": "vite preview",
+    "preview": "cf build && vite preview",
+    "typecheck": "cf workers types && tsc --noEmit",
+    "deploy": "cf deploy",
+    "db:migrate:local": "cf d1 migrations apply 3b1c7962-f833-45b9-825f-f77b749efeb7 --local",
+    "db:migrate:remote": "cf d1 migrations apply 3b1c7962-f833-45b9-825f-f77b749efeb7"
+  }
+}
