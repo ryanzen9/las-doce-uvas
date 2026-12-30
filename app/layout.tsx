@@ -63,6 +63,7 @@ export async function generateMetadata(): Promise<Metadata> {
     icons: {
       icon: [{ url: "/favicon.svg", type: "image/svg+xml" }],
       shortcut: [{ url: "/favicon.svg", type: "image/svg+xml" }],
+      apple: [{ url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
     },
     formatDetection: { telephone: false, email: false, address: false },
   };
