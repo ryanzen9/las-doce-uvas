@@ -223,8 +223,8 @@ export function PlayStage({
 
   const timeText =
     completedMs !== null ? formatDuration(completedMs) : allRung ? "0.0s" : `${(remainingMs / 1000).toFixed(1)}s`;
-  // 表盘中心进度条表示「已吃进度」：每吃下一颗青提填充 1/12，吃满 12 颗即 100%
-  const barPercent = progress * 100;
+  // 表盘中心进度条：单响 3 秒倒计时条（与 1.8s 数字同步走空，每响重置；补点阶段为 0%，吃满后定格为 100%）
+  const barPercent = completedMs !== null ? 100 : allRung ? 0 : (remainingMs / BELL_INTERVAL_MS) * 100;
 
   const grapeLabel = (index: number, state: GrapeState) => {
     const month = index + 1;
@@ -282,7 +282,7 @@ export function PlayStage({
             <div className="play-time" aria-hidden="true">
               {timeText}
             </div>
-            <div className="time-bar" aria-hidden="true" title="已吃进度">
+            <div className="time-bar" aria-hidden="true" title="本响剩余时间">
               <div className="time-bar-fill" style={{ width: `${barPercent}%` }} />
             </div>
           </GrapeDial>

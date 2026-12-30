@@ -913,7 +913,7 @@ button.grape-btn:focus-visible {
   height: 100%;
   background: var(--color-primary);
   border-right: calc(2.5 * var(--du)) solid var(--color-ink);
-  transition: width 0.36s cubic-bezier(0.34, 1.56, 0.64, 1);
+  transition: width 60ms linear;
 }
 
 /* --------------------------------------------------------------------------
