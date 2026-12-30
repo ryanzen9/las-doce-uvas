@@ -5,6 +5,14 @@ export default defineConfig({
     name: "las-doce-uvas",
     entrypoint: "vinext/server/fetch-handler",
     compatibilityDate: "2026-12-30",
+    observability: {
+      logs: {
+        enabled: true,
+        headSamplingRate: 1,
+        invocationLogs: true,
+        persist: true,
+      },
+    },
     assets: {
       htmlHandling: "none",
       notFoundHandling: "none",
