@@ -117,7 +117,7 @@ export function ShareModal({ open, onClose, completion, stats, onNicknameUpdated
     const url = `${window.location.origin}${sharePath(completion)}`;
     const payload = {
       title: `我在跨年吃葡萄全球完成榜拿下了第 ${completion.rank} 位！`,
-      text: `${formatDuration(completion.durationMs)} 完美通关，12 颗幸运青提全满，快来挑战我！`,
+      text: `${formatDuration(completion.durationMs)} 完美通关，12 颗葡萄一颗没落下！送你一颗，许个新年愿望吧。`,
       url,
     };
     if (typeof navigator.share === "function") {
@@ -237,7 +237,7 @@ export function ShareModal({ open, onClose, completion, stats, onNicknameUpdated
                 src={sharePath(completion, true)}
                 width={1200}
                 height={630}
-                alt={`${completion.nickname} 的跨年喜报分享卡片预览`}
+                alt={`${completion.nickname} #${completion.shareCode} 的跨年喜报分享卡片预览`}
                 loading="lazy"
               />
             </div>

@@ -90,7 +90,7 @@ const TEMPLATE_HTML = `<!doctype html>
   .badge-green { display: inline-flex; align-items: center; justify-content: center; padding: 8px 16px; background: ${C.grape}; color: ${C.surface}; border: 3px solid ${C.ink}; border-radius: 20px; box-shadow: 0 4px 0 ${C.ink}; transform: rotate(5deg); font-size: 20px; font-weight: 700; line-height: 1.1; white-space: nowrap; flex-shrink: 0; margin-left: 4px; }
   .info-pill { display: inline-flex; align-items: center; gap: 12px; padding: 10px 22px; background: ${C.surfaceWarm}; border: 3px solid ${C.ink}; border-radius: 999px; box-shadow: 0 4px 0 ${C.ink}; font-size: 20px; font-weight: 700; line-height: 1.2; white-space: nowrap; }
   .info-pill img { width: 14px; height: 14px; display: block; }
-  .cta { display: inline-flex; align-items: center; justify-content: center; min-width: 260px; height: 68px; padding: 0 32px; margin-top: 4px; border-radius: 999px; border: 4px solid ${C.ink}; box-shadow: 0 6px 0 ${C.ink}; background: ${C.primary}; color: ${C.surface}; font-size: 28px; font-weight: 700; line-height: 1; letter-spacing: .5px; white-space: nowrap; position: relative; }
+  .cta { display: inline-flex; align-items: center; justify-content: center; min-width: 260px; height: 68px; padding: 0 32px; margin-top: 4px; border-radius: 999px; border: 4px solid ${C.ink}; box-shadow: 0 6px 0 ${C.ink}; background: ${C.primary}; color: ${C.surface}; font-size: 26px; font-weight: 700; line-height: 1; letter-spacing: .5px; white-space: nowrap; position: relative; }
   .cta::before { content: ""; position: absolute; top: 6px; left: 24px; right: 24px; height: 12px; border-radius: 999px; background: rgba(255,255,255,.28); }
   .cta span { position: relative; }
   .probe { display: inline-block; width: 1px; height: 1px; vertical-align: baseline; }
@@ -114,10 +114,10 @@ const TEMPLATE_HTML = `<!doctype html>
       <img src="${starCreamUri}" alt=""><span>¡FELIZ AÑO 2027! · 跨年好运通关榜</span><img src="${starCreamUri}" alt="">
     </div>
     <div class="brand">
-      <img src="${logoUri}" alt=""><span>LAS 12 UVAS · 十二月好运已锁定</span>
+      <img src="${logoUri}" alt=""><span>LAS 12 UVAS · 跨年吃葡萄</span>
     </div>
     <div class="headline">
-      <div class="headline-title">跨年全球完成榜</div>
+      <div class="headline-title">跨年吃葡萄全球完成榜</div>
       <div class="rank-row" id="rankRow">
         <div class="rank-placeholder" id="rankPlaceholder">
           <span class="rank-text">第 128 位<span class="probe" id="rankProbe"></span></span>
@@ -126,9 +126,9 @@ const TEMPLATE_HTML = `<!doctype html>
       </div>
     </div>
     <div class="info-pill">
-      <span>零点 12 响零失误</span><img src="${starAccentUri}" alt=""><span>十二个月好运全满</span>
+      <img src="${starAccentUri}" alt=""><span>¡Que se cumplan tus deseos!</span><img src="${starAccentUri}" alt="">
     </div>
-    <div class="cta"><span>我也来挑战 · 抢跨年好运榜</span></div>
+    <div class="cta"><span>葡萄我吃完了，好运分你一半</span></div>
   </div>
 </body>
 </html>`;
@@ -148,7 +148,7 @@ async function main() {
       document.fonts.load('700 72px "Fredoka"', "0123456789.s LAS12UVAS"),
       document.fonts.load('700 20px "Fredoka"', "0123456789.s 12"),
       document.fonts.load('700 72px "Noto Sans SC"', "第位完美通关"),
-      document.fonts.load('900 44px "Noto Sans SC"', "跨年全球完成榜"),
+      document.fonts.load('900 44px "Noto Sans SC"', "跨年吃葡萄全球完成榜"),
       document.fonts.load('700 20px "Noto Sans SC"', "完美通关颗全满跨年好运通关榜十二月已锁定"),
     ];
     await Promise.all(loads);

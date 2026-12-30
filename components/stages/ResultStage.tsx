@@ -1,5 +1,6 @@
 "use client";
 
+import { ResultIdentity } from "@/components/ResultIdentity";
 import { GrapeKingArt, ResultDecor, TwelveGoldStars } from "../Art";
 import { Bunting } from "../Bunting";
 import { FestiveButton } from "../FestiveButton";
@@ -24,7 +25,7 @@ export function ResultStage({ completion, soundOn, onToggleSound, onShare, onRep
         <StageTiles />
         <StageHeader
           pillTone="gold"
-          pillLabel="¡FELIZ AÑO 2027! · 十二月好运全满"
+          pillLabel="¡FELIZ AÑO 2027! · ¡Que se cumplan tus deseos!"
           soundOn={soundOn}
           onToggleSound={onToggleSound}
           soundTone="light"
@@ -45,7 +46,8 @@ export function ResultStage({ completion, soundOn, onToggleSound, onShare, onRep
               <TwelveGoldStars className="result-stars" />
               <div className="result-label">2027 跨年吃葡萄全球完成榜</div>
               <div className="result-rank">{formatRank(completion.rank)}</div>
-              <div className="result-blessing">十二个月好运已锁定 · ¡BUENA SUERTE!</div>
+              <ResultIdentity completion={completion} />
+              <div className="result-blessing">葡萄我吃完了，好运分你一半</div>
             </div>
           </div>
           <p className="sr-only" aria-live="polite">

@@ -4,5 +4,5 @@ import type { PublicCompletion } from "./types";
 export function sharePath({ shareCode, nickname }: PublicCompletion, image = false): string {
   let version = 2166136261;
   for (const ch of nickname) version = Math.imul(version ^ ch.codePointAt(0)!, 16777619);
-  return `/share/${shareCode}${image ? "/og.png" : ""}?v=${(version >>> 0).toString(36)}`;
+  return `/share/${shareCode}${image ? "/og.png" : ""}?v=2-${(version >>> 0).toString(36)}`;
 }

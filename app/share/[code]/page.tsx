@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { cache } from "react";
+import { ResultIdentity } from "@/components/ResultIdentity";
 import { GrapeKingArt, TwelveGoldStars } from "@/components/Art";
 import { BrandMark } from "@/components/BrandMark";
 import { Bunting } from "@/components/Bunting";
@@ -35,7 +36,7 @@ export async function generateMetadata({ params }: SharePageProps): Promise<Meta
     };
   }
   const title = `${completion.nickname} 拿下全球第 ${completion.rank} 位！`;
-  const description = `用时 ${formatDuration(completion.durationMs)} 完美通关，12 颗幸运青提全满！TA 在 2027 跨年吃葡萄全球完成榜位列第 ${completion.rank} 位，快来挑战你的跨年好运。`;
+  const description = `${completion.nickname} 用 ${formatDuration(completion.durationMs)} 跟上了全部 12 响钟声。¡Que se cumplan tus deseos! 愿你新的一年，月月都有好消息。`;
   const canonical = `/share/${completion.shareCode}`;
   const ogImage = sharePath(completion, true);
   return {
@@ -138,8 +139,8 @@ export default async function SharePage({ params }: SharePageProps) {
               <TwelveGoldStars className="result-stars" />
               <div className="result-label">2027 跨年吃葡萄全球完成榜</div>
               <div className="result-rank">{rankText}</div>
-              <div className="share-nickname-pill">{completion.nickname}</div>
-              <div className="result-blessing">十二个月好运已锁定 · ¡BUENA SUERTE!</div>
+              <ResultIdentity completion={completion} />
+              <div className="result-blessing">葡萄我吃完了，好运分你一半</div>
             </div>
           </div>
 
@@ -149,8 +150,8 @@ export default async function SharePage({ params }: SharePageProps) {
               {completion.nickname} 的跨年好运喜报
             </h1>
             <p className="share-desc">
-              TA 在「跨年 12 颗幸运葡萄」挑战中以 <strong>{durationText}</strong> 完美通关，12 颗幸运青提一颗不落，拿下
-              <strong> {rankText}</strong>！跟着太阳门 12 响钟声，每 3 秒吃下一颗青提，把十二个月的好运都吃进肚子里。
+              太阳门的钟声响了 12 下，TA 用 <strong>{durationText}</strong> 点完了 12 颗葡萄，一颗也没落下。
+              一颗葡萄许一个愿，愿你新的一年，月月都有好消息。
             </p>
 
             <div className="share-facts">
@@ -194,7 +195,7 @@ export default async function SharePage({ params }: SharePageProps) {
             </div>
 
             <Link href="/?play=1" className="festive-btn share-cta" data-tone="red">
-              <span className="festive-btn-label">我也来挑战 · 抢跨年好运榜</span>
+              <span className="festive-btn-label">我也来许个愿</span>
             </Link>
           </div>
         </section>

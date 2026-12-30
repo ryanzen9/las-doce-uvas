@@ -28,7 +28,7 @@ export async function createOgImageResponse(requestUrl: URL, rawCode: string): P
   if (!completion) return homeOgFallback(requestUrl);
 
   try {
-    const png = await renderRankOgPng(completion.rank, completion.durationMs, completion.nickname, requestUrl);
+    const png = await renderRankOgPng(completion, requestUrl);
     return new Response(png as unknown as BodyInit, {
       status: 200,
       headers: {

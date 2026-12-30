@@ -1186,6 +1186,12 @@ button.grape-btn:focus-visible {
   gap: calc(10 * var(--k));
 }
 
+/* 结算舞台高度固定，给昵称行留出空间。 */
+.stage .result-inner {
+  padding-block: calc(14 * var(--k));
+  gap: calc(6 * var(--k));
+}
+
 .result-king {
   width: calc(196 * var(--k));
   height: calc(124 * var(--k));
@@ -1916,7 +1922,19 @@ button.grape-btn:focus-visible {
   font-weight: 800;
   color: var(--color-ink);
   line-height: 1.2;
-  max-width: calc(540 * var(--k));
+  max-width: 100%;
+  gap: 0.4em;
+  white-space: nowrap;
+}
+
+.share-nickname-pill small {
+  flex: none;
+  color: #907358;
+  font-size: 0.72em;
+  font-weight: 600;
+}
+
+.share-nickname-pill bdi {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;

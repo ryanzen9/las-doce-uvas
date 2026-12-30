@@ -82,7 +82,7 @@ export function SharePageActions({ completion }: SharePageActionsProps) {
     const url = `${window.location.origin}${sharePath(completion)}`;
     const payload = {
       title: `${nickname} 在跨年吃葡萄全球完成榜拿下了第 ${completion.rank} 位！`,
-      text: `${formatDuration(completion.durationMs)} 完美通关，12 颗幸运青提全满，快来挑战 TA！`,
+      text: `${formatDuration(completion.durationMs)} 完美通关，12 颗葡萄一颗没落下！送你一颗，许个新年愿望吧。`,
       url,
     };
     if (typeof navigator.share === "function") {

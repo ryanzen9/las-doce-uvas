@@ -118,6 +118,7 @@ interface PillOptions {
   shadow?: number;
   rotation?: number;
   highlight?: boolean;
+  shareCode?: string;
 }
 
 function drawPill(ctx: CanvasRenderingContext2D, options: PillOptions): number {
@@ -128,7 +129,13 @@ function drawPill(ctx: CanvasRenderingContext2D, options: PillOptions): number {
   ctx.font = font;
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  const width = ctx.measureText(text).width + padX * 2;
+  const tag = options.shareCode ? `#${options.shareCode}` : "";
+  const tagFont = bodyFont(22);
+  ctx.font = tagFont;
+  const tagWidth = tag ? ctx.measureText(tag).width + 12 : 0;
+  ctx.font = font;
+  const textWidth = Math.min(ctx.measureText(text).width, 660 - tagWidth);
+  const width = textWidth + tagWidth + padX * 2;
   const radius = height / 2;
   fillRR(ctx, -width / 2, -height / 2 + shadow, width, height, radius, C.ink);
   fillRR(ctx, -width / 2, -height / 2, width, height, radius, fill);
@@ -137,7 +144,12 @@ function drawPill(ctx: CanvasRenderingContext2D, options: PillOptions): number {
     fillRR(ctx, -width / 2 + 34, -height / 2 + 12, Math.max(0, width - 68), 13, 6.5, "rgba(255,255,255,0.30)");
   }
   ctx.fillStyle = color;
-  ctx.fillText(text, 0, 2);
+  ctx.fillText(text, -tagWidth / 2, 2, textWidth);
+  if (tag) {
+    ctx.fillStyle = "#907358";
+    ctx.font = tagFont;
+    ctx.fillText(tag, textWidth / 2 + 6, 3);
+  }
   ctx.restore();
   return width;
 }
@@ -167,7 +179,7 @@ async function ensureFonts(): Promise<void> {
     const fonts = document.fonts;
     if (!fonts) return;
     const latinSample = "LAS 12 UVAS 2027 0123456789.s";
-    const cjkSample = "跨年吃葡萄全球完成榜第位完美通关十二个月好运已锁定";
+    const cjkSample = "跨年吃葡萄全球完成榜第位完美通关葡萄我吃完了，好运分你一半";
     await Promise.all([
       fonts.load(`700 72px "Fredoka"`, latinSample),
       fonts.load(`600 72px "Fredoka"`, latinSample),
@@ -232,7 +244,7 @@ async function drawPoster(ctx: CanvasRenderingContext2D, data: PosterData): Prom
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
   ctx.fillStyle = C.secondary;
-  ctx.fillText("LAS 12 UVAS · 十二月好运已锁定", W / 2, 244);
+  ctx.fillText("LAS 12 UVAS · ¡Que se cumplan tus deseos!", W / 2, 244);
   ctx.restore();
 
   // 6. 喜报双层荣誉卡
@@ -308,6 +320,7 @@ async function drawPoster(ctx: CanvasRenderingContext2D, data: PosterData): Prom
   // 幸运昵称胶囊
   drawPill(ctx, {
     text: nickname,
+    shareCode: data.shareCode,
     cx: W / 2,
     cy: 848,
     font: displayFont(30, 700),
@@ -321,7 +334,7 @@ async function drawPoster(ctx: CanvasRenderingContext2D, data: PosterData): Prom
 
   // 塞维利亚蓝祝福胶囊
   drawPill(ctx, {
-    text: "十二个月好运已锁定 · ¡BUENA SUERTE!",
+    text: "葡萄我吃完了，好运分你一半",
     cx: W / 2,
     cy: 912,
     font: displayFont(25, 700),
@@ -376,7 +389,7 @@ async function drawPoster(ctx: CanvasRenderingContext2D, data: PosterData): Prom
   // 7. 底部 CTA 糖果按钮
   ctx.font = displayFont(42, 700);
   drawPill(ctx, {
-    text: "我也来挑战 · 抢跨年好运榜",
+    text: "你想许个什么愿？",
     cx: W / 2,
     cy: 1076,
     font: displayFont(42, 700),
@@ -395,7 +408,7 @@ async function drawPoster(ctx: CanvasRenderingContext2D, data: PosterData): Prom
   ctx.textBaseline = "middle";
   ctx.font = displayFont(26, 700);
   ctx.fillStyle = C.ink;
-  ctx.fillText("零点 12 响零失误  ✦  十二个月好运全满", W / 2, 1168);
+  ctx.fillText("愿你新的一年，月月都有好消息", W / 2, 1168);
   ctx.font = bodyFont(22, 600);
   ctx.fillStyle = C.inkMuted;
   ctx.fillText(`我的专属喜报 · /share/${data.shareCode}`, W / 2, 1214);
