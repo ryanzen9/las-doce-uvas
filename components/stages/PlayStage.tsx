@@ -342,7 +342,7 @@ export function PlayStage({
           </GrapeDial>
 
           <p className="sr-only" id="play-instructions">
-            钟声每 3 秒敲响一次，共 12 响。当月青提发光时，点击它、按空格键，或点击底部「吃下了 某月青提」大按钮吃下；漏吃的青提会变成金色虚线圆圈，可以随时补吃。吃满 12 颗后，底部按钮会变成「我吃完了！」，点击即可抢榜。
+            钟声每 3 秒敲响一次，共 12 响，每颗青提对应一个西班牙月份昵称 ENERO 到 DICIEMBRE。当月青提发光时，点击它、按空格键，或点击底部「吃下了 ENERO」这样的大按钮吃下；漏吃的青提会变成金色虚线圆圈，可以随时补吃。吃满 12 颗后，底部按钮会变成「我吃完了！」，点击即可抢榜。
           </p>
           <p className="sr-only" aria-live="polite">
             {completedMs !== null
