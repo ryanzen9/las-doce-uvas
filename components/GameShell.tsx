@@ -135,7 +135,12 @@ export function GameShell({ initialStats }: GameShellProps) {
     <>
       <div className="viewport">
         {stage === "countdown" && (
-          <CountdownStage soundOn={soundOn} onToggleSound={toggleSound} onStart={handleStart} />
+          <CountdownStage
+            soundOn={soundOn}
+            onToggleSound={toggleSound}
+            onStart={handleStart}
+            onStrike={handleStrike}
+          />
         )}
         {stage === "alert" && (
           <AlertStage soundOn={soundOn} onToggleSound={toggleSound} onStrike={handleStrike} />

@@ -1259,6 +1259,16 @@ button.grape-btn:focus-visible {
   min-height: calc(68 * var(--u));
 }
 
+.start-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.start-cta[data-live="true"] {
+  animation: ctaLive 1.15s ease-in-out infinite;
+}
+
 .play-cta-pop {
   display: inline-flex;
   align-items: center;
@@ -2273,6 +2283,16 @@ button.grape-btn:focus-visible {
   }
   100% {
     transform: scale(1);
+  }
+}
+
+@keyframes ctaLive {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.035);
   }
 }
 
