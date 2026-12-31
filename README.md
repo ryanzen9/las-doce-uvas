@@ -1,5 +1,5 @@
-# Las Doce Uvas · 跨年 12 颗幸运葡萄
+# Las Doce Uvas
 
-一款灵感来自西班牙跨年习俗的节奏小游戏。跟着午夜的 12 响钟声，每响一次点一颗葡萄，吃完 12 颗就能查看全球排名。
+¡Feliz Año Nuevo 2027! Que este nuevo año esté lleno de salud, felicidad, amor y prosperidad. Que todos tus sueños se hagan realidad, que cada día traiga nuevas oportunidades y que nunca te falten motivos para sonreír. ¡Mis mejores deseos para ti y tu familia!
 
-[开始游戏](https://12uvas.ryanzeng.xyz)
+[Start Game](https://12uvas.ryanzeng.xyz)
