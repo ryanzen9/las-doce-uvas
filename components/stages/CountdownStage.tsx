@@ -52,7 +52,7 @@ export function CountdownStage({ soundOn, onToggleSound, onStart, onStrike }: Co
         <StageTiles />
         <StageHeader
           pillTone={reached ? "gold" : "cream"}
-          pillLabel={reached ? "¡FELIZ AÑO 2027! · 太阳门零点已敲响" : "12·31 太阳门守岁 · PUERTA DEL SOL"}
+          pillLabel={reached ? "¡FELIZ AÑO 2027! · 零点已敲响" : "12·31 北京时间 · PUERTA DEL SOL"}
           soundOn={soundOn}
           onToggleSound={onToggleSound}
           soundTone="warm"
@@ -72,8 +72,8 @@ export function CountdownStage({ soundOn, onToggleSound, onStart, onStrike }: Co
 
           <p className="sr-only" suppressHydrationWarning aria-live="polite">
             {reached
-              ? "2027 年马德里太阳门零点已敲响，点击下方「零点已敲响，开吃！」即可直接开始吃葡萄挑战。"
-              : `距离 2027 年马德里太阳门零点还有 ${clock}。`}
+              ? "北京时间 2027 年元旦零点已敲响，点击下方「零点已敲响，开吃！」即可直接开始吃葡萄挑战。"
+              : `距离北京时间 2027 年元旦零点还有 ${clock}。`}
           </p>
 
           <div className="side-card sticker-card left" aria-hidden="true">

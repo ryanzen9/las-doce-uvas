@@ -3,6 +3,8 @@ import { bindings, defineConfig, defineWorker } from "cf/config";
 export default defineConfig({
   worker: defineWorker({
     name: "las-doce-uvas",
+    domains: ["12uvas.ryanzeng.xyz"],
+    workersDev: true,
     entrypoint: "vinext/server/fetch-handler",
     compatibilityDate: "2026-12-30",
     observability: {

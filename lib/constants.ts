@@ -1,5 +1,5 @@
-/** 跨年目标时刻：西班牙马德里太阳门广场 2027 零点（CET, UTC+1）。 */
-export const TARGET_TIME_MS = Date.parse("2027-01-01T00:00:00+01:00");
+/** 跨年目标时刻：北京时间 2027 年元旦零点（UTC+8）。 */
+export const TARGET_TIME_MS = Date.parse("2027-01-01T00:00:00+08:00");
 
 export const TOTAL_GRAPES = 12;
 export const BELL_INTERVAL_MS = 3000;
